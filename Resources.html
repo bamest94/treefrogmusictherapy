@@ -48,7 +48,7 @@
 <script type="text/babel" src="policy-chrome.jsx"></script>
 <script type="text/babel">
 
-function ResourceCard({ tag, title, blurb, bullets, href, ctaLabel, media, secondary }) {
+function ResourceCard({ tag, title, blurb, bullets, href, ctaLabel, media, secondary, note }) {
   return (
     <article className="res-card" style={{
       display: 'grid',
@@ -128,8 +128,8 @@ function ResourceCard({ tag, title, blurb, bullets, href, ctaLabel, media, secon
             </a>
           )}
         </div>
-        {secondary && secondary.note && (
-          <p style={{ fontSize: 12, color: C.muted, marginTop: 12 }}>{secondary.note}</p>
+        {(note || (secondary && secondary.note)) && (
+          <p style={{ fontSize: 12, color: C.muted, marginTop: 12, lineHeight: 1.6 }}>{note || secondary.note}</p>
         )}
       </div>
     </article>
@@ -192,6 +192,35 @@ function ChordSheetPreview() {
   );
 }
 
+// Air Notes preview — a row of glowing note columns with a "hand" ring, like the tool's stage
+function AirNotesPreview() {
+  const hues = [0, 210, 60, 270, 120, 330, 180, 30, 240];
+  const names = ['C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G'];
+  return (
+    <div aria-hidden="true" style={{
+      position: 'relative', width: '100%', maxWidth: 300, aspectRatio: '4 / 3',
+      background: '#16230f', borderRadius: 16, overflow: 'hidden',
+      boxShadow: '0 8px 24px rgba(45,74,30,0.22)', display: 'flex', gap: 3, padding: 3,
+    }}>
+      {hues.map((h, i) => (
+        <div key={i} style={{
+          flex: 1, borderRadius: 4, position: 'relative',
+          background: `linear-gradient(180deg, hsla(${h},75%,60%,${i === 4 ? 0.45 : 0.08}) 0%, hsla(${h},75%,55%,${i === 4 ? 0.8 : 0.28}) 100%)`,
+          display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
+        }}>
+          <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 5, background: `hsla(${h},80%,72%,0.85)` }}/>
+          <span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 11, fontWeight: i === 0 || i === 5 ? 700 : 400, marginBottom: 10 }}>{names[i]}</span>
+        </div>
+      ))}
+      <span style={{
+        position: 'absolute', left: '50%', top: '40%', width: 44, height: 44, marginLeft: -22, marginTop: -22,
+        borderRadius: '50%', border: '4px solid #faf8f3', background: 'hsla(120,85%,65%,0.85)',
+        boxShadow: '0 0 24px hsla(120,85%,65%,0.6)',
+      }}/>
+    </div>
+  );
+}
+
 function Resources() {
   return (
     <>
@@ -247,6 +276,22 @@ function Resources() {
               note: 'PDF, 2 pages, 190 KB',
             }}
             media={<ChordSheetPreview />}
+          />
+
+          <ResourceCard
+            tag="Interactive · Music-making"
+            title="Air Notes"
+            blurb="Make music by moving your hand or turning your head in front of a webcam — or just by touching the screen. Moving across the coloured columns plays notes that always fit the chosen key and scale, so nothing ever sounds wrong."
+            bullets={[
+              'Play with hands, face or touch: ideal for clients with limited movement',
+              'Six gentle sounds, including soft bells, marimba, kalimba, harp and flute',
+              'Choose the key, scale, pitch range and how much movement is needed',
+              'Runs in the browser: the camera picture stays on your device and nothing is recorded',
+            ]}
+            href="Air Notes.html"
+            ctaLabel="Open Air Notes"
+            note="Works best in Chrome, Edge or Safari on a laptop or tablet with a camera. Needs an internet connection the first time to load the tracking."
+            media={<AirNotesPreview />}
           />
 
           {/* Coming soon / footer note */}
