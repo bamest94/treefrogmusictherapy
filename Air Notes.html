@@ -1,16 +1,11 @@
 <!DOCTYPE html>
-<html lang="en-AU">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air Notes · Treefrog Music Therapy</title>
-<meta name="description" content="Air Notes is a free music-making tool from Treefrog Music Therapy. Play notes by moving your hand or face in front of a webcam, or by touch. Every note fits the chosen key and scale, with soft instrument sounds and calm, accessible controls.">
-<meta name="theme-color" content="#2d4a1e">
-<link rel="icon" type="image/x-icon" href="uploads/favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="uploads/favicon-32x32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="uploads/apple-touch-icon.png">
+<meta name="claude:search" content="Air Notes is a music-making page played with hand or face movements seen by a webcam, or by touch. Moving across coloured columns plays notes that always fit the chosen key and scale, with a handful of soft instrument sounds. Large, calm controls for sound, key, scale and volume, with a few extra settings tucked away. Notes can be laid out as columns or as circles you can drag around, and a session can be recorded and downloaded as a WAV file. Similar to a theremin or a virtual xylophone. Styled in Treefrog Music Therapy greens with its frog logo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, warm, unhurried; a Treefrog therapy room, not a studio.
@@ -24,8 +19,8 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;min-height:100%}
-.stage{position:relative;background:#16230f;border-radius:20px;overflow:hidden;min-height:440px;touch-action:none;user-select:none}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;min-height:100%;align-items:start}
+.stage{position:sticky;top:16px;height:calc(100vh - 32px);background:#16230f;border-radius:20px;overflow:hidden;min-height:440px;touch-action:none;user-select:none}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.35;transition:opacity .3s}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;inset:12px 12px auto 12px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
@@ -37,13 +32,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "DM Sans",syst
 .badge{width:120px;height:120px;border-radius:50%;background:#faf8f3;display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden}.badge img{width:86%;height:86%;object-fit:contain}
 .cover p{margin:0 auto 22px;max-width:30em;color:#dfe8d6}
 .big{font:inherit;font-weight:700;font-size:24px;min-height:72px;padding:0 44px;border-radius:999px;border:0;background:#faf8f3;color:#2d4a1e;cursor:pointer;box-shadow:0 4px 0 #8aad5a}
-.big:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.cover .big:focus-visible{outline-color:#faf8f3;outline-offset:4px}
+.big:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:18px;align-self:start}
 .panel h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.1;margin:0}
 .brand{display:block;border-bottom:1px solid var(--line);padding-bottom:14px}.brand img{display:block;width:200px;max-width:100%;height:auto}
-.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--acc);font-weight:700;font-size:15px;text-decoration:none;margin-top:-8px}
-.back:hover{text-decoration:underline}
 :root[data-theme=dark] .brand img{filter:brightness(1.9) saturate(.8)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brand img{filter:brightness(1.9) saturate(.8)}}
 .f{display:flex;flex-direction:column;gap:6px}
 .f>span{font-weight:700;font-size:15px}
@@ -60,8 +52,19 @@ details .f{margin-top:14px}
 .tog{display:flex;align-items:center;gap:12px;min-height:44px;font-size:17px;cursor:pointer}
 .tog input{width:26px;height:26px;accent-color:var(--acc)}
 .note{font-size:14px;color:var(--mute);margin:0}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage{min-height:62vh}}
-@media(max-width:600px){.app{padding:8px;gap:8px}.stage{min-height:56vh;border-radius:14px}.hud .msg{font-size:17px}}
+.hud button[aria-pressed=true]{background:#dcebd0;color:#1e3213;border-color:#dcebd0}
+#rec.on{background:#b42318;border-color:#b42318;color:#fff}
+#rec::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#e5484d;margin-right:8px;vertical-align:-1px}
+#rec.on::before{background:#fff;border-radius:2px}
+.takes{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.takes h3{margin:0;font-family:var(--serif);font-weight:600;font-size:20px}
+.take{display:flex;flex-direction:column;gap:8px;background:var(--chip);border-radius:14px;padding:12px}
+.take b{font-size:16px}.take audio{width:100%;height:44px}
+.take .row{display:flex;gap:8px;flex-wrap:wrap}
+.take button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.take button.dl{background:var(--acc);color:light-dark(#fff,#16230f);border-color:transparent;font-weight:700}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage{position:relative;top:0;height:66vh;min-height:360px}}
+@media(max-width:600px){.app{padding:8px;gap:8px}.stage{height:58vh;border-radius:14px}.hud .msg{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.stage video{transition:none}}
 </style>
 </head>
@@ -69,24 +72,27 @@ details .f{margin-top:14px}
 <div class="app">
   <main class="stage" id="stage">
     <video id="vid" playsinline muted></video>
-    <canvas id="cv" aria-hidden="true"></canvas>
-    <div class="hud"><div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <canvas id="cv"></canvas>
+    <div class="hud"><div class="msg" id="msg"></div>
+      <button id="rec" hidden>Record</button>
+      <button id="arrange" hidden aria-pressed="false">Move circles</button>
+      <button id="resetc" hidden>Reset circles</button>
       <button id="recenter" hidden>Re-center</button>
       <button id="full">Full screen</button>
       <button id="stop" hidden>Stop</button></div>
     <div class="cover" id="cover"><div>
-      <div class="badge"><img src="uploads/optimised/Treefrog%20Logo.webp" alt="Treefrog Music Therapy frog logo"></div>
+      <div class="badge"><img src="https://treefrogmusictherapy.com/uploads/optimised/Treefrog%20Logo.webp" alt="Treefrog Music Therapy frog logo"></div>
       <h1>Air Notes</h1>
       <p class="by">Treefrog Music Therapy · Little leaps to big goals, empowered by music.</p>
       <p>Move your hand, or turn your head, across the coloured columns to play. Every note fits the scale, so nothing sounds wrong.</p>
       <button class="big" id="start">Start playing</button>
     </div></div>
   </main>
-  <aside class="panel" aria-label="Air Notes settings">
-    <a class="brand" href="index.html"><img src="uploads/optimised/Treefrog%20Text.webp" alt="Treefrog Music Therapy home"></a>
-    <a class="back" href="Resources.html"><span aria-hidden="true">←</span> Back to Resources</a>
+  <aside class="panel">
+    <a class="brand" href="https://treefrogmusictherapy.com/" target="_blank" rel="noopener"><img src="https://treefrogmusictherapy.com/uploads/optimised/Treefrog%20Text.webp" alt="Treefrog Music Therapy"></a>
     <h2>Settings</h2>
-    <div class="f"><span id="lbl-mode">Play with</span><div class="seg" data-k="mode" role="group" aria-labelledby="lbl-mode"><button data-v="hand">Hands</button><button data-v="face">Face</button><button data-v="touch">Touch</button></div></div>
+    <div class="f"><span>Play with</span><div class="seg" data-k="mode"><button data-v="hand">Hands</button><button data-v="face">Face</button><button data-v="touch">Touch</button></div></div>
+    <div class="f"><span>Layout</span><div class="seg" data-k="layout"><button data-v="columns">Columns</button><button data-v="circles">Circles</button></div></div>
     <label class="f"><span>Sound</span><select id="sound"></select></label>
     <div class="two">
       <label class="f"><span>Key</span><select id="key"></select></label>
@@ -95,16 +101,17 @@ details .f{margin-top:14px}
     <label class="f"><span>Volume</span><input type="range" id="vol" min="0" max="100"></label>
     <details>
       <summary>More settings</summary>
-      <div class="f"><span id="lbl-reach">Movement needed</span><div class="seg" data-k="reach" role="group" aria-labelledby="lbl-reach"><button data-v="0">Small</button><button data-v="1">Medium</button><button data-v="2">Large</button></div><small>Small suits clients with limited movement.</small></div>
-      <div class="f"><span id="lbl-steady">Steadiness</span><div class="seg" data-k="steady" role="group" aria-labelledby="lbl-steady"><button data-v="0">Quick</button><button data-v="1">Balanced</button><button data-v="2">Steady</button></div><small>Steady smooths out shaky or jerky movement.</small></div>
-      <div class="f"><span id="lbl-trigger">Play notes by</span><div class="seg" data-k="trigger" role="group" aria-labelledby="lbl-trigger"><button data-v="move">Moving</button><button data-v="gesture">Gesture</button></div><small id="gestHelp">Gesture: pinch thumb and finger, or open your mouth.</small></div>
-      <div class="f"><span id="lbl-oct">Number of notes</span><div class="seg" data-k="oct" role="group" aria-labelledby="lbl-oct"><button data-v="1">1 octave</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
-      <div class="f"><span id="lbl-reg">Pitch</span><div class="seg" data-k="reg" role="group" aria-labelledby="lbl-reg"><button data-v="3">Low</button><button data-v="4">Middle</button><button data-v="5">High</button></div></div>
+      <div class="f"><span>Movement needed</span><div class="seg" data-k="reach"><button data-v="0">Small</button><button data-v="1">Medium</button><button data-v="2">Large</button></div><small>Small suits clients with limited movement.</small></div>
+      <div class="f"><span>Steadiness</span><div class="seg" data-k="steady"><button data-v="0">Quick</button><button data-v="1">Balanced</button><button data-v="2">Steady</button></div><small>Steady smooths out shaky or jerky movement.</small></div>
+      <div class="f"><span>Play notes by</span><div class="seg" data-k="trigger"><button data-v="move">Moving</button><button data-v="gesture">Gesture</button></div><small id="gestHelp">Gesture: pinch thumb and finger, or open your mouth.</small></div>
+      <div class="f"><span>Number of notes</span><div class="seg" data-k="oct"><button data-v="1">1 octave</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+      <div class="f"><span>Pitch</span><div class="seg" data-k="reg"><button data-v="3">Low</button><button data-v="4">Middle</button><button data-v="5">High</button></div></div>
       <label class="f"><span>Echo</span><input type="range" id="space" min="0" max="100"></label>
       <label class="tog"><input type="checkbox" id="drone"> Soft drone on the home note</label>
       <label class="tog"><input type="checkbox" id="showcam"> Show camera picture</label>
     </details>
-    <p class="note" id="camnote">The camera picture stays on this computer; nothing is recorded or sent.</p>
+    <section class="takes" id="takes" hidden><h3>Recordings</h3><div id="takelist"></div></section>
+    <p class="note" id="camnote">The camera picture stays on this computer and is never saved. Recordings capture sound only.</p>
   </aside>
 </div>
 <script>
@@ -115,7 +122,7 @@ const SCALES={'Major pentatonic':[0,2,4,7,9],'Minor pentatonic':[0,3,5,7,10],'Ma
 const SOUNDS={bells:'Soft bells',marimba:'Marimba',kalimba:'Kalimba',harp:'Harp',flute:'Flute',pad:'Warm pad'};
 const REACH={hand:[.18,.3,.44],face:[.07,.12,.19]};
 const ALPHA=[.55,.3,.14];
-const DEF={mode:'hand',sound:'bells',key:0,scale:'Major pentatonic',vol:70,reach:'1',steady:'1',trigger:'move',oct:'2',reg:'4',space:35,drone:false,showcam:true};
+const DEF={mode:'hand',sound:'bells',key:0,scale:'Major pentatonic',vol:70,reach:'1',steady:'1',trigger:'move',oct:'2',reg:'4',space:35,drone:false,showcam:true,layout:'columns',circleSets:{}};
 let S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('airnotes.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('airnotes.v1',JSON.stringify(S))}catch(e){}};
@@ -130,13 +137,16 @@ function syncUI(){
   document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(S[g.dataset.k])))));
   $('vid').style.opacity=S.showcam&&S.mode!=='touch'?'.35':'0';
   $('recenter').hidden=!running||S.mode==='touch';
+  $('rec').hidden=!running;
+  $('arrange').hidden=$('resetc').hidden=!running||S.layout!=='circles';
+  if(S.layout!=='circles')arranging=false;$('arrange').setAttribute('aria-pressed',String(arranging));$('arrange').textContent=arranging?'Done moving':'Move circles';
   $('gestHelp').textContent=S.mode==='face'?'Gesture: open your mouth to play the note you are pointing at.':S.mode==='hand'?'Gesture: pinch thumb and finger together to play.':'Gesture applies to hands and face only.';
 }
 document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.k]=b.dataset.v;changed(g.dataset.k)}));
 ['sound','scale'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.value;changed(id)}));
 ['key','vol','space'].forEach(id=>$(id).addEventListener('input',e=>{S[id]=+e.target.value;changed(id)}));
 ['drone','showcam'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.checked;changed(id)}));
-function changed(k){save();syncUI();buildNotes();if(k==='vol'||k==='space')mix();if(k==='drone'||k==='key'||k==='reg')drone();if(k==='mode'&&running)startTracking();if(k==='mode')trackers.clear();if(k==='sound'&&ctx)preview()}
+function changed(k){save();syncUI();buildNotes();if(k==='vol'||k==='space')mix();if(k==='drone'||k==='key'||k==='reg')drone();if(k==='mode'&&running)startTracking();if(k==='mode'||k==='layout'||k==='oct')trackers.clear();if(k==='sound'&&ctx)preview()}
 
 /* ---------- notes ---------- */
 let notes=[];
@@ -146,13 +156,18 @@ function buildNotes(){
   notes.push(base+12*+S.oct);flash=notes.map(()=>0);
 }
 const hz=m=>440*2**((m-69)/12);
+let arranging=false,dragC=null;
+function defaultCircles(n){return Array.from({length:n},(_,i)=>{const a=(210-240*i/Math.max(1,n-1))*Math.PI/180;return[.5+.38*Math.cos(a),.56-.36*Math.sin(a)]})}
+function circles(){const n=notes.length;if(!S.circleSets||typeof S.circleSets!=='object')S.circleSets={};const c=S.circleSets[n];return Array.isArray(c)&&c.length===n?c:(S.circleSets[n]=defaultCircles(n))}
+function cRad(){const m=Math.min(W,H)||400,n=notes.length;return Math.max(20,Math.min(m*.11,(Math.PI*4/3*.37*m)/n*.46))}
+function circleAt(px,py,r){const c=circles();let best=-1,bd=1e9;c.forEach(([x,y],i)=>{const d=Math.hypot(x*W-px,y*H-py);if(d<r&&d<bd){bd=d;best=i}});return best}
 
 /* ---------- audio ---------- */
-let ctx,master,dry,wet,bus,droneNodes=null,voices=[];
+let ctx,comp,master,dry,wet,bus,droneNodes=null,voices=[];
 function initAudio(){
   if(ctx)return ctx.resume();
   ctx=new (window.AudioContext||window.webkitAudioContext)();
-  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
+  comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
   master=ctx.createGain();master.connect(comp);comp.connect(ctx.destination);
   bus=ctx.createGain();dry=ctx.createGain();wet=ctx.createGain();
   const rev=ctx.createConvolver(),len=ctx.sampleRate*2.8,ir=ctx.createBuffer(2,len,ctx.sampleRate);
@@ -243,13 +258,20 @@ function step(id,rx,ry,g,direct){
   const now=performance.now(),n=notes.length;let nx=rx,ny=ry;
   if(!direct){lastRaw={x:rx,y:ry};const c=center[S.mode],r=REACH[S.mode][+S.reach];nx=(rx-c.x)/(2*r)+.5;ny=(ry-c.y)/(2*r*(S.mode==='hand'?.8:1))+.5}
   nx=Math.min(.999,Math.max(0,nx));ny=Math.min(1,Math.max(0,ny));
-  let t=trackers.get(id);
-  if(!t){t={sx:nx,sy:ny,zone:Math.floor(nx*n),g:false,last:0,seen:now};trackers.set(id,t);if(direct&&g){play(t.zone,vel(t));t.last=now}t.g=g;return}
-  const a=direct?1:ALPHA[+S.steady];t.sx+=(nx-t.sx)*a;t.sy+=(ny-t.sy)*a;t.seen=now;
-  const pos=t.sx*n,z=Math.min(n-1,Math.floor(pos));
-  const gesture=direct||S.trigger==='gesture';
-  if(z!==t.zone&&Math.abs(pos-(t.zone+.5))>(direct?.5:.68)){t.zone=z;if((gesture?g:true)&&now-t.last>70){play(z,vel(t));t.last=now}}
-  if(g&&!t.g&&(gesture)&&now-t.last>70){play(t.zone,vel(t));t.last=now}
+  let t=trackers.get(id);const fresh=!t;
+  if(fresh){t={sx:nx,sy:ny,zone:-1,g:false,last:0,seen:now};trackers.set(id,t)}
+  else{const a=direct?1:ALPHA[+S.steady];t.sx+=(nx-t.sx)*a;t.sy+=(ny-t.sy)*a;t.seen=now}
+  let z=t.zone;
+  if(S.layout==='circles'){
+    const r=cRad(),px=t.sx*W,py=t.sy*H,c=circles();
+    if(z<0||!c[z]||Math.hypot(c[z][0]*W-px,c[z][1]*H-py)>r*1.15)z=circleAt(px,py,r);
+  }else{
+    const pos=t.sx*n,cz=Math.min(n-1,Math.floor(pos));
+    if(z<0||z>=n||(cz!==z&&Math.abs(pos-(z+.5))>(direct?.5:.68)))z=cz;
+  }
+  const gesture=direct||S.trigger==='gesture',ok=now-t.last>70;
+  if(z!==t.zone){t.zone=z;if(z>=0&&(direct||!fresh)&&(gesture?g:true)&&ok){play(z,vel(t));t.last=now}}
+  else if(g&&!t.g&&gesture&&z>=0&&ok){play(z,vel(t));t.last=now}
   t.g=g;
 }
 const vel=t=>S.mode==='face'?.8:.4+.6*(1-t.sy);
@@ -257,9 +279,12 @@ const vel=t=>S.mode==='face'?.8:.4+.6*(1-t.sy);
 /* ---------- touch ---------- */
 const stage=$('stage');
 const rel=e=>{const b=stage.getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
-stage.addEventListener('pointerdown',e=>{if(!running||S.mode!=='touch'||e.target.closest('button'))return;stage.setPointerCapture(e.pointerId);const[x,y]=rel(e);trackers.delete('p'+e.pointerId);step('p'+e.pointerId,x,y,true,true)});
-stage.addEventListener('pointermove',e=>{if(S.mode!=='touch'||!trackers.has('p'+e.pointerId))return;const[x,y]=rel(e);step('p'+e.pointerId,x,y,true,true)});
-['pointerup','pointercancel'].forEach(ev=>stage.addEventListener(ev,e=>trackers.delete('p'+e.pointerId)));
+stage.addEventListener('pointerdown',e=>{if(!running||e.target.closest('button'))return;
+  if(arranging&&S.layout==='circles'){const[x,y]=rel(e),i=circleAt(x*W,y*H,cRad()*1.2);if(i>=0){dragC={i,id:e.pointerId};stage.setPointerCapture(e.pointerId);play(i,.6)}return}
+  if(S.mode!=='touch')return;stage.setPointerCapture(e.pointerId);const[x,y]=rel(e);trackers.delete('p'+e.pointerId);step('p'+e.pointerId,x,y,true,true)});
+stage.addEventListener('pointermove',e=>{if(dragC&&dragC.id===e.pointerId){const[x,y]=rel(e),m=cRad()/Math.min(W,H);circles()[dragC.i]=[Math.min(1-m*.6,Math.max(m*.6,x)),Math.min(1-m*.6,Math.max(m*.6,y))];return}
+  if(S.mode!=='touch'||!trackers.has('p'+e.pointerId))return;const[x,y]=rel(e);step('p'+e.pointerId,x,y,true,true)});
+['pointerup','pointercancel'].forEach(ev=>stage.addEventListener(ev,e=>{if(dragC&&dragC.id===e.pointerId){dragC=null;save()}trackers.delete('p'+e.pointerId)}));
 
 /* ---------- drawing ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0;
@@ -267,6 +292,13 @@ const ro=new ResizeObserver(()=>{const d=devicePixelRatio||1;W=stage.clientWidth
 const hue=m=>(((m%12)*7)%12)*30;
 function draw(){
   cx.clearRect(0,0,W,H);const n=notes.length,w=W/n,small=w<44;
+  if(S.layout==='circles'){const r=cRad(),c=circles();
+    notes.forEach((m,i)=>{const f=flash[i]||0,h=hue(m),root=(m-S.key)%12===0,[x,y]=c[i],X=x*W,Y=y*H,R=r*(1+f*.12);
+      cx.beginPath();cx.arc(X,Y,R,0,7);const g=cx.createRadialGradient(X,Y-R*.3,R*.1,X,Y,R);g.addColorStop(0,`hsla(${h},80%,${68+f*15}%,${.45+f*.5})`);g.addColorStop(1,`hsla(${h},70%,45%,${.3+f*.5})`);cx.fillStyle=g;cx.fill();
+      cx.lineWidth=root?4:2;cx.setLineDash(arranging?[6,5]:[]);cx.strokeStyle=`hsla(${h},85%,80%,${.6+f*.4})`;cx.stroke();cx.setLineDash([]);
+      cx.font=`${root?700:500} ${Math.max(13,Math.min(24,r*.55))}px DM Sans, system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';cx.fillText(NAMES[m%12],X,Y);cx.textBaseline='alphabetic';
+      flash[i]=f*.9});
+  }else
   notes.forEach((m,i)=>{
     const f=flash[i]||0,h=hue(m),root=(m-S.key)%12===0;
     const gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,`hsla(${h},75%,60%,${.05+f*.45})`);gr.addColorStop(1,`hsla(${h},75%,55%,${.22+f*.55})`);
@@ -294,10 +326,41 @@ $('start').addEventListener('click',async()=>{
   running=true;$('cover').hidden=true;$('cover').style.display='none';$('stop').hidden=false;syncUI();
   try{initAudio();drone()}catch(e){console.warn(e);msg('Sound could not start: '+e.message)}
   await startTracking();syncUI()});
-$('stop').addEventListener('click',()=>{running=false;stopCamera();trackers.clear();if(droneNodes){droneNodes.a.stop();droneNodes.b.stop();droneNodes=null}ctx&&ctx.suspend();$('cover').hidden=false;$('cover').style.display='';$('stop').hidden=true;$('start').textContent='Start again';msg('');syncUI();$('start').focus()});
+$('stop').addEventListener('click',()=>{stopRec();arranging=false;running=false;stopCamera();trackers.clear();if(droneNodes){droneNodes.a.stop();droneNodes.b.stop();droneNodes=null}ctx&&ctx.suspend();$('cover').hidden=false;$('cover').style.display='';$('stop').hidden=true;$('start').textContent='Start again';msg('');syncUI()});
+$('arrange').addEventListener('click',()=>{arranging=!arranging;syncUI();msg(arranging?'Drag the circles where you want them, then press Done moving.':'')});
+$('resetc').addEventListener('click',()=>{delete S.circleSets[notes.length];save();msg('Circles are back in their starting places.')});
+/* ---------- recording ---------- */
+let rec=null,recDest=null,recT0=0,recTimer=0,takeN=0;
+function recLabel(){const s=Math.round((performance.now()-recT0)/1000);$('rec').textContent='Stop recording '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function stopRec(){if(rec&&rec.state!=='inactive')rec.stop()}
+$('rec').addEventListener('click',()=>{
+  if(rec&&rec.state==='recording'){stopRec();return}
+  if(!ctx||!window.MediaRecorder){msg('Recording is not supported in this browser.');return}
+  if(!recDest){recDest=ctx.createMediaStreamDestination();comp.connect(recDest)}
+  const chunks=[],r=new MediaRecorder(recDest.stream);rec=r;
+  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  r.onstop=()=>{clearInterval(recTimer);$('rec').classList.remove('on');$('rec').textContent='Record';addTake(new Blob(chunks,{type:r.mimeType||'audio/webm'}),(performance.now()-recT0)/1000)};
+  r.start(250);recT0=performance.now();$('rec').classList.add('on');recLabel();recTimer=setInterval(recLabel,500);
+});
+function addTake(blob,secs){
+  takeN++;const url=URL.createObjectURL(blob),el=document.createElement('div'),name='Take '+takeN,len=Math.floor(secs/60)+':'+String(Math.round(secs%60)).padStart(2,'0');
+  el.className='take';el.innerHTML='<b></b><audio controls></audio><div class="row"><button class="dl">Download</button><button class="del">Delete</button></div>';
+  el.querySelector('b').textContent=name+' · '+len;el.querySelector('audio').src=url;
+  el.querySelector('.del').onclick=()=>{URL.revokeObjectURL(url);el.remove();$('takes').hidden=!$('takelist').children.length};
+  el.querySelector('.dl').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Preparing…';
+    try{const buf=await ctx.decodeAudioData(await blob.arrayBuffer());saveFile(toWav(buf),'Air Notes '+name+'.wav')}
+    catch(err){console.warn(err);saveFile(blob,'Air Notes '+name+(blob.type.includes('mp4')?'.m4a':'.webm'))}
+    b.disabled=false;b.textContent='Download'};
+  $('takelist').prepend(el);$('takes').hidden=false;
+}
+function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function toWav(buf){const ch=Math.min(2,buf.numberOfChannels),len=buf.length,sr=buf.sampleRate,out=new DataView(new ArrayBuffer(44+len*ch*2)),w=(o,s)=>[...s].forEach((c,i)=>out.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');out.setUint32(4,36+len*ch*2,true);w(8,'WAVEfmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,ch,true);out.setUint32(24,sr,true);out.setUint32(28,sr*ch*2,true);out.setUint16(32,ch*2,true);out.setUint16(34,16,true);w(36,'data');out.setUint32(40,len*ch*2,true);
+  const data=[...Array(ch)].map((_,c)=>buf.getChannelData(c));let o=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){const v=Math.max(-1,Math.min(1,data[c][i]));out.setInt16(o,v<0?v*32768:v*32767,true);o+=2}
+  return new Blob([out],{type:'audio/wav'})}
 $('recenter').addEventListener('click',()=>{if(lastRaw){center[S.mode]={...lastRaw};trackers.clear();msg('Centred on your current position.');setTimeout(()=>{if(/Centred/.test($('msg').textContent))msg('')},1800)}});
 $('full').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen().catch(()=>msg('Full screen is not allowed here.'))}catch(e){msg('Full screen is not allowed here.')}});
-document.addEventListener('keydown',e=>{if(e.key==='c'&&running&&S.mode!=='touch'&&!e.target.closest('select,input'))$('recenter').click()});
+document.addEventListener('keydown',e=>{if(e.key==='c'&&running&&S.mode!=='touch')$('recenter').click()});
 buildNotes();syncUI();requestAnimationFrame(loop);
 }
 </script>
