@@ -243,6 +243,22 @@ function Resources() {
 
           {/* Cards */}
           <ResourceCard
+            tag="Interactive · Music-making"
+            title="Air Notes"
+            blurb="Make music by moving your hand or turning your head in front of a webcam — or just by touching the screen. Moving across the coloured columns plays notes that always fit the chosen key and scale, so nothing ever sounds wrong."
+            bullets={[
+              'Play with hands, face or touch: ideal for clients with limited movement',
+              'Six gentle sounds, including soft bells, marimba, kalimba, harp and flute',
+              'Choose the key, scale, pitch range and how much movement is needed',
+              'Runs in the browser: the camera picture stays on your device and nothing is recorded',
+            ]}
+            href="Air Notes.html"
+            ctaLabel="Open Air Notes"
+            note="Works best in Chrome, Edge or Safari on a laptop or tablet with a camera. Needs an internet connection the first time to load the tracking."
+            media={<AirNotesPreview />}
+          />
+
+          <ResourceCard
             tag="Communication Tool"
             title="Music Therapy AAC"
             blurb="A free, browser-based augmentative and alternative communication board built for music therapy sessions and music lessons. Tap symbol tiles to build a sentence, then press Speak — the device reads it aloud."
@@ -276,22 +292,6 @@ function Resources() {
               note: 'PDF, 2 pages, 190 KB',
             }}
             media={<ChordSheetPreview />}
-          />
-
-          <ResourceCard
-            tag="Interactive · Music-making"
-            title="Air Notes"
-            blurb="Make music by moving your hand or turning your head in front of a webcam — or just by touching the screen. Moving across the coloured columns plays notes that always fit the chosen key and scale, so nothing ever sounds wrong."
-            bullets={[
-              'Play with hands, face or touch: ideal for clients with limited movement',
-              'Six gentle sounds, including soft bells, marimba, kalimba, harp and flute',
-              'Choose the key, scale, pitch range and how much movement is needed',
-              'Runs in the browser: the camera picture stays on your device and nothing is recorded',
-            ]}
-            href="Air Notes.html"
-            ctaLabel="Open Air Notes"
-            note="Works best in Chrome, Edge or Safari on a laptop or tablet with a camera. Needs an internet connection the first time to load the tracking."
-            media={<AirNotesPreview />}
           />
 
           {/* Coming soon / footer note */}
