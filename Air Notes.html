@@ -354,7 +354,7 @@ function detect(now){
       if(!isBlink){const ha=(lm[468].x-lm[33].x)/((lm[133].x-lm[33].x)||1e-3),hb=(lm[473].x-lm[362].x)/((lm[263].x-lm[362].x)||1e-3),
         wa=Math.hypot(lm[133].x-lm[33].x,lm[133].y-lm[33].y)||1e-3,wb=Math.hypot(lm[263].x-lm[362].x,lm[263].y-lm[362].y)||1e-3,
         va=(lm[468].y-(lm[33].y+lm[133].y)/2)/wa,vb=(lm[473].y-(lm[362].y+lm[263].y)/2)/wb;
-        eyeRaw={x:(1-lm[1].x)+.7*((1-(ha+hb)/2)-.5),y:lm[1].y+.9*(va+vb)/2+.08*(down-up)};blinkT=0}
+        eyeRaw={x:(1-lm[1].x)+.7*((1-(ha+hb)/2)-.5),y:lm[1].y+1.1*(va+vb)/2+.2*(down-up)};blinkT=0}
       else if(!blinkT)blinkT=now;
       const closed=blinkT&&now-blinkT>350;
       if(calib)calibStep(now);
@@ -376,16 +376,16 @@ function euro(st,v,ts,minC,beta){
 }
 function step(id,rx,ry,g,direct,onVideo){
   const now=performance.now(),n=notes.length;let nx=rx,ny=ry;
-  if(!direct&&!onVideo){lastRaw={x:rx,y:ry};const c=center[S.mode],r=REACH[S.mode][+S.reach];if(S.mode==='eyes'&&eyeCal){nx=(rx-eyeCal.cx)/(2*eyeCal.sx)+.5;ny=(ry-eyeCal.cy)/(2*eyeCal.sy)+.5}else{nx=(rx-c.x)/(2*r)+.5;ny=(ry-c.y)/(2*r*(S.mode==='hand'?.8:1))+.5}}
+  if(!direct&&!onVideo){lastRaw={x:rx,y:ry};const c=center[S.mode],r=REACH[S.mode][+S.reach];if(S.mode==='eyes'&&eyeCal){const{ax,ay}=eyeCal;nx=ax[0]*rx+ax[1]*ry+ax[2];ny=ay[0]*rx+ay[1]*ry+ay[2]}else{nx=(rx-c.x)/(2*r)+.5;ny=(ry-c.y)/(2*r*(S.mode==='hand'?.8:1))+.5}}
   nx=Math.min(.999,Math.max(0,nx));ny=Math.min(1,Math.max(0,ny));
   let t=trackers.get(id);const fresh=!t;
   if(fresh){t={fx:{},fy:{},sx:nx,sy:ny,zone:-1,g:false,last:0,seen:now,enter:now,dwelt:false};trackers.set(id,t)}
-  if(direct){t.sx=nx;t.sy=ny}else{const [mc,b]=S.mode==='eyes'?EURO[Math.min(2,+S.steady+1)]:(EURO[+S.steady]||EURO[1]);t.sx=euro(t.fx,nx,now,mc,b);t.sy=euro(t.fy,ny,now,mc,b)}
+  if(direct){t.sx=nx;t.sy=ny}else{const [mc,b]=S.mode==='eyes'?EURO[Math.min(2,+S.steady+1)]:(EURO[+S.steady]||EURO[1]);t.sx=euro(t.fx,nx,now,mc,b);t.sy=euro(t.fy,ny,now,S.mode==='eyes'?mc*.7:mc,b)}
   t.seen=now;
   let z=t.zone;
   if(S.layout==='circles'&&S.mode==='eyes'){
     /* gaze is coarse: snap to the nearest shape, and only switch when another is clearly closer */
-    const px=t.sx*W,py=t.sy*H,c=circles(),d=i=>Math.hypot(c[i][0]*W-px,c[i][1]*H-py);let best=0;for(let i=1;i<c.length;i++)if(d(i)<d(best))best=i;
+    const px=t.sx*W,py=t.sy*H,c=circles(),d=i=>Math.hypot(c[i][0]*W-px,(c[i][1]*H-py)*.9);let best=0;for(let i=1;i<c.length;i++)if(d(i)<d(best))best=i;
     if(z<0||!c[z]||(best!==z&&d(best)<d(z)*.8))z=best;
   }else if(S.layout==='circles'){
     const r=cRad(),px=t.sx*W,py=t.sy*H,c=circles();
@@ -463,22 +463,31 @@ function draw(){
     if(S.trigger==='hold'&&S.mode!=='touch'&&t.zone>=0&&!t.dwelt){const p=Math.min(1,(now-t.enter)/dwellMs());cx.beginPath();cx.arc(x,y,cr+10,-Math.PI/2,-Math.PI/2+p*Math.PI*2);cx.lineWidth=6;cx.strokeStyle=`hsla(${h},75%,${S.theme==='dark'?70:40}%,.95)`;cx.stroke()}
   }
 }
-const CAL=[[.1,.5,'on the left'],[.9,.5,'on the right'],[.5,.13,'at the top'],[.5,.87,'at the bottom'],[.5,.5,'in the middle']];
-function startCalib(){if(S.mode!=='eyes')return;if(calib){calib=null;status('Calibration cancelled.',null);return}faceT=faceT||0;calib={i:0,t0:performance.now(),xs:[],res:[]};trackers.clear();status('Look at the dot '+CAL[0][2]+' until the ring fills.','wait')}
-function calibStep(now){if(!calib)return;const el=now-calib.t0;if(now-faceT>400){calib.t0=now-Math.min(el,600);return}if(el>600&&eyeRaw&&!blinkT)calib.xs.push([eyeRaw.x,eyeRaw.y]);
-  if(el>1800){const xs=calib.xs,m=xs.length?[xs.reduce((a,p)=>a+p[0],0)/xs.length,xs.reduce((a,p)=>a+p[1],0)/xs.length]:null;calib.res.push(m);calib.i++;calib.xs=[];calib.t0=now;
-    if(calib.i>=CAL.length){const[l,r,t,b,c]=calib.res;calib=null;
-      if(l&&r&&c&&Math.abs(r[0]-l[0])>.015){const sx=(r[0]-l[0])/2/.8,sy=t&&b&&Math.abs(b[1]-t[1])>.01?(b[1]-t[1])/2/.74:Math.abs(sx)*1.2;
-        eyeCal={cx:(c[0]+(l[0]+r[0])/2)/2,cy:c[1],sx,sy};trackers.clear();status('Calibrated. Look at a note to play it.','ok');syncUI()}
-      else status('Calibration didn\'t catch enough eye movement. Try again: look at each dot, moving your eyes (and head a little if needed).','wait');syncUI()}
-    else status('Now look at the dot '+CAL[calib.i][2]+'.','wait')}}
-function drawCalib(now){if(!calib)return;const[x,y]=CAL[calib.i]||CAL[0],X=x*W,Y=y*H,p=Math.min(1,(now-calib.t0)/1800),T=TH();
+/* 9-dot calibration: middle first, then around the edge. A least-squares fit maps the raw gaze signal to the screen,
+   which also corrects for head tilt and for up/down being a smaller signal than left/right. */
+const CAL=[[.5,.5],[.1,.16],[.5,.16],[.9,.16],[.9,.5],[.9,.84],[.5,.84],[.1,.84],[.1,.5]],CAL_MS=1700,CAL_SETTLE=550;
+function startCalib(){if(S.mode!=='eyes')return;if(calib){calib=null;status('Calibration cancelled.',null);return}faceT=faceT||0;calib={i:0,t0:performance.now(),xs:[],res:[]};trackers.clear();status('Look at the dot until its ring fills (1 of '+CAL.length+').','wait')}
+const med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+function solve3(M,v){const d=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]),D=d(M);if(Math.abs(D)<1e-12)return null;
+  return [0,1,2].map(k=>d(M.map((row,r)=>row.map((x,c)=>c===k?v[r]:x)))/D)}
+function fitCal(pairs){/* pairs: [[rx,ry],[tx,ty]] */const A=[[0,0,0],[0,0,0],[0,0,0]],bx=[0,0,0],by=[0,0,0];
+  for(const[[x,y],[u,v]] of pairs){const f=[x,y,1];for(let r=0;r<3;r++){for(let c=0;c<3;c++)A[r][c]+=f[r]*f[c];bx[r]+=f[r]*u;by[r]+=f[r]*v}}
+  const ax=solve3(A,bx),ay=solve3(A,by);return ax&&ay?{ax,ay}:null}
+function calibStep(now){if(!calib)return;const el=now-calib.t0;if(now-faceT>400){calib.t0=now-Math.min(el,CAL_SETTLE);return}if(el>CAL_SETTLE&&eyeRaw&&!blinkT)calib.xs.push([eyeRaw.x,eyeRaw.y]);
+  if(el>CAL_MS){const xs=calib.xs;calib.res.push(xs.length>=5?[med(xs.map(p=>p[0])),med(xs.map(p=>p[1]))]:null);calib.i++;calib.xs=[];calib.t0=now;
+    if(calib.i>=CAL.length){const pairs=calib.res.map((r,k)=>r&&[r,CAL[k]]).filter(Boolean);calib=null;
+      const rx=pairs.map(p=>p[0][0]),ry=pairs.map(p=>p[0][1]),fit=pairs.length>=6&&Math.max(...rx)-Math.min(...rx)>.015&&Math.max(...ry)-Math.min(...ry)>.006?fitCal(pairs):null;
+      if(fit){eyeCal=fit;const err=pairs.reduce((a,[[x,y],[u,v]])=>a+Math.hypot(fit.ax[0]*x+fit.ax[1]*y+fit.ax[2]-u,fit.ay[0]*x+fit.ay[1]*y+fit.ay[2]-v),0)/pairs.length;
+        trackers.clear();status(err<.08?'Calibrated. Look at a note to play it.':'Calibrated, but it was a bit shaky. Fewer or bigger shapes will feel more accurate, or calibrate again.','ok');syncUI()}
+      else{status('Calibration didn\'t catch enough eye movement. Try again: look at each dot, moving your eyes (and head a little if needed).','wait');syncUI()}}
+    else status('Now look at the next dot ('+(calib.i+1)+' of '+CAL.length+').','wait')}}
+function drawCalib(now){if(!calib)return;const[x,y]=CAL[calib.i]||CAL[0],X=x*W,Y=y*H,p=Math.min(1,(now-calib.t0)/CAL_MS),T=TH();
   cx.fillStyle=S.theme==='dark'?'rgba(10,20,8,.55)':'rgba(250,248,243,.7)';cx.fillRect(0,0,W,H);
   cx.beginPath();cx.arc(X,Y,30+8*Math.sin(now/180),0,7);cx.fillStyle='#8aad5a';cx.fill();cx.beginPath();cx.arc(X,Y,8,0,7);cx.fillStyle='#2d4a1e';cx.fill();
   cx.beginPath();cx.arc(X,Y,48,-Math.PI/2,-Math.PI/2+p*Math.PI*2);cx.lineWidth=6;cx.strokeStyle=T.curS;cx.stroke()}
 function loop(now){
   if(calib&&now-faceT>2500&&!/^I can't see/.test($('msg').textContent))status("I can't see your eyes clearly. Face the camera, come a little closer, and add light.",'wait');
-  else if(calib&&now-faceT<300&&/^I can't see/.test($('msg').textContent))status('Look at the dot '+CAL[calib.i][2]+'.','wait');
+  else if(calib&&now-faceT<300&&/^I can't see/.test($('msg').textContent))status('Look at the dot ('+(calib.i+1)+' of '+CAL.length+').','wait');
   requestAnimationFrame(loop);
   const v=$('vid');
   if(running&&stream&&v.readyState>=2&&v.currentTime!==lastT){lastT=v.currentTime;try{detect(now)}catch(e){console.warn(e)}}
@@ -499,7 +508,7 @@ $('stop').addEventListener('click',()=>{stopRec();calib=null;arranging=false;run
 $('arrange').addEventListener('click',()=>{arranging=!arranging;syncUI();status(arranging?'Drag the shapes where you want them, then press Done moving.':'',arranging?null:null)});
 $('resetc').addEventListener('click',()=>{delete S.circleSets[setKey()];save();status('Shapes are back in their starting places.',null)});
 $('calib').addEventListener('click',()=>{startCalib();syncUI()});
-$('recenter').addEventListener('click',()=>{if(lastRaw){center[S.mode]={...lastRaw};if(S.mode==='eyes'&&eyeCal){eyeCal.cx=lastRaw.x;eyeCal.cy=lastRaw.y}trackers.clear();status('Centred on your current position.','ok');setTimeout(()=>{if(/^Centred/.test($('msg').textContent))status('','ok')},1800)}else status('Show the camera your '+(S.mode==='hand'?'hand':'face')+' first, then press Re-center.','wait')});
+$('recenter').addEventListener('click',()=>{if(lastRaw){center[S.mode]={...lastRaw};if(S.mode==='eyes'&&eyeCal){const{ax,ay}=eyeCal,x=lastRaw.x,y=lastRaw.y;ax[2]+=.5-(ax[0]*x+ax[1]*y+ax[2]);ay[2]+=.5-(ay[0]*x+ay[1]*y+ay[2])}trackers.clear();status('Centred on your current position.','ok');setTimeout(()=>{if(/^Centred/.test($('msg').textContent))status('','ok')},1800)}else status('Show the camera your '+(S.mode==='hand'?'hand':'face')+' first, then press Re-center.','wait')});
 $('full').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen().catch(()=>status('Full screen is not allowed here.',null))}catch(e){status('Full screen is not allowed here.',null)}});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   if(k==='c'&&running&&S.mode!=='touch')$('recenter').click();else if(k==='r'&&running)$('rec').click();else if(k==='f')$('full').click()});
