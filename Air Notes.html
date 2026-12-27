@@ -184,7 +184,15 @@ function syncUI(){
   $('vid').style.opacity=S.showcam&&S.mode!=='touch'?(S.theme==='dark'?'.35':'.3'):'0';
   $('pointRow').hidden=S.mode!=='hand';$('fingerRow').hidden=S.mode!=='finger';$('shapeOpts').hidden=S.layout!=='circles';
   $('modeHelp').textContent=S.mode==='eyes'?'Where you look picks the note. Works best with Shapes, 2 to 5 notes, size L, and Holding still. Press Calibrate eyes once you start.':S.mode==='finger'?'Fingertips touch the notes right where you see them on the camera picture. Great for fine motor and hand-eye work.':'';
+<<<<<<< HEAD
   $('recenter').hidden=!running||S.mode==='touch'||S.mode==='finger';$('calib').hidden=!running||S.mode!=='eyes';$('calib').textContent=calib?'Cancel calibration':eyeCal?'Calibrate again':'Calibrate eyes';$('eyeSetup').hidden=S.mode!=='eyes'||(S.layout==='circles'&&S.count==='3'&&S.size==='2'&&S.trigger==='hold');
+=======
+<<<<<<< HEAD
+  $('recenter').hidden=!running||S.mode==='touch'||S.mode==='finger';$('calib').hidden=!running||S.mode!=='eyes';$('calib').textContent=calib?'Cancel calibration':eyeCal?'Calibrate again':'Calibrate eyes';$('eyeSetup').hidden=S.mode!=='eyes'||(S.layout==='circles'&&S.count==='3'&&S.size==='2'&&S.trigger==='hold');
+=======
+  $('recenter').hidden=!running||S.mode==='touch'||S.mode==='finger';$('calib').hidden=!running||S.mode!=='eyes';$('eyeSetup').hidden=S.mode!=='eyes'||(S.layout==='circles'&&S.count==='3'&&S.size==='2'&&S.trigger==='hold');
+>>>>>>> c96167bf04ce2d39d9c504944f797fc137861520
+>>>>>>> 5054686a3b6258d800f254781d935f05828b62f2
   $('rec').hidden=!running;
   $('arrange').hidden=$('resetc').hidden=!running||S.layout!=='circles';
   if(S.layout!=='circles')arranging=false;$('arrange').setAttribute('aria-pressed',String(arranging));$('arrange').textContent=arranging?'Done moving':'Move shapes';
@@ -299,7 +307,15 @@ function drone(){
 /* ---------- tracking ---------- */
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODELS={hand:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',face:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'};
+<<<<<<< HEAD
 let TV,fileset,det={},stream=null,lastT=-1,center={hand:{x:.5,y:.5},face:{x:.5,y:.5},eyes:{x:.5,y:.5}},eyeCal=null,eyeRaw=null,blinkT=0,calib=null,faceT=0,lastRaw=null,lastPts=[],wake=null;
+=======
+<<<<<<< HEAD
+let TV,fileset,det={},stream=null,lastT=-1,center={hand:{x:.5,y:.5},face:{x:.5,y:.5},eyes:{x:.5,y:.5}},eyeCal=null,eyeRaw=null,blinkT=0,calib=null,faceT=0,lastRaw=null,lastPts=[],wake=null;
+=======
+let TV,fileset,det={},stream=null,lastT=-1,center={hand:{x:.5,y:.5},face:{x:.5,y:.5},eyes:{x:.5,y:.5}},eyeSpan=0,eyeRaw=null,blinkT=0,calib=null,lastRaw=null,lastPts=[],wake=null;
+>>>>>>> c96167bf04ce2d39d9c504944f797fc137861520
+>>>>>>> 5054686a3b6258d800f254781d935f05828b62f2
 const trackers=new Map(),ripples=[];
 function status(text,state){$('msg').textContent=text;const d=$('dot');d.hidden=!state;d.className='dot'+(state==='ok'?' ok':state==='wait'?' wait':'')}
 async function getDetector(kind){
@@ -347,6 +363,10 @@ function detect(now){
   }else if(S.mode==='eyes'&&det.face){
     const r=det.face.detectForVideo(v,now),lm=r.faceLandmarks?.[0];
     if(lm&&lm.length>473){const bs=r.faceBlendshapes?.[0]?.categories||[],sc=n=>bs.find(c=>c.categoryName===n)?.score||0,blink=(sc('eyeBlinkLeft')+sc('eyeBlinkRight'))/2;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 5054686a3b6258d800f254781d935f05828b62f2
       lastPts.push({kind:'eyes',lm});seen.add('e');faceT=now;
       /* looking down lowers the eyelids, which raises the blink score, so only a near-full close counts as a blink,
          and vertical gaze is measured against the eye corners (which don't move with the lids) plus head tilt */
@@ -355,6 +375,14 @@ function detect(now){
         wa=Math.hypot(lm[133].x-lm[33].x,lm[133].y-lm[33].y)||1e-3,wb=Math.hypot(lm[263].x-lm[362].x,lm[263].y-lm[362].y)||1e-3,
         va=(lm[468].y-(lm[33].y+lm[133].y)/2)/wa,vb=(lm[473].y-(lm[362].y+lm[263].y)/2)/wb;
         eyeRaw={x:(1-lm[1].x)+.7*((1-(ha+hb)/2)-.5),y:lm[1].y+.9*(va+vb)/2+.08*(down-up)};blinkT=0}
+<<<<<<< HEAD
+=======
+=======
+      lastPts.push({kind:'eyes',lm});seen.add('e');
+      if(blink<.45){const ha=(lm[468].x-lm[33].x)/((lm[133].x-lm[33].x)||1e-3),hb=(lm[473].x-lm[362].x)/((lm[263].x-lm[362].x)||1e-3),
+        va=(lm[468].y-lm[159].y)/((lm[145].y-lm[159].y)||1e-3),vb=(lm[473].y-lm[386].y)/((lm[374].y-lm[386].y)||1e-3);eyeRaw={x:1-(ha+hb)/2,y:(va+vb)/2};blinkT=0}
+>>>>>>> c96167bf04ce2d39d9c504944f797fc137861520
+>>>>>>> 5054686a3b6258d800f254781d935f05828b62f2
       else if(!blinkT)blinkT=now;
       const closed=blinkT&&now-blinkT>350;
       if(calib)calibStep(now);
@@ -376,7 +404,15 @@ function euro(st,v,ts,minC,beta){
 }
 function step(id,rx,ry,g,direct,onVideo){
   const now=performance.now(),n=notes.length;let nx=rx,ny=ry;
+<<<<<<< HEAD
   if(!direct&&!onVideo){lastRaw={x:rx,y:ry};const c=center[S.mode],r=REACH[S.mode][+S.reach];if(S.mode==='eyes'&&eyeCal){nx=(rx-eyeCal.cx)/(2*eyeCal.sx)+.5;ny=(ry-eyeCal.cy)/(2*eyeCal.sy)+.5}else{nx=(rx-c.x)/(2*r)+.5;ny=(ry-c.y)/(2*r*(S.mode==='hand'?.8:1))+.5}}
+=======
+<<<<<<< HEAD
+  if(!direct&&!onVideo){lastRaw={x:rx,y:ry};const c=center[S.mode],r=REACH[S.mode][+S.reach];if(S.mode==='eyes'&&eyeCal){nx=(rx-eyeCal.cx)/(2*eyeCal.sx)+.5;ny=(ry-eyeCal.cy)/(2*eyeCal.sy)+.5}else{nx=(rx-c.x)/(2*r)+.5;ny=(ry-c.y)/(2*r*(S.mode==='hand'?.8:1))+.5}}
+=======
+  if(!direct&&!onVideo){lastRaw={x:rx,y:ry};const c=center[S.mode],r=S.mode==='eyes'&&eyeSpan?eyeSpan:REACH[S.mode][+S.reach];nx=(rx-c.x)/(2*r)+.5;ny=(ry-c.y)/(2*r*(S.mode==='hand'?.8:S.mode==='eyes'?1.8:1))+.5}
+>>>>>>> c96167bf04ce2d39d9c504944f797fc137861520
+>>>>>>> 5054686a3b6258d800f254781d935f05828b62f2
   nx=Math.min(.999,Math.max(0,nx));ny=Math.min(1,Math.max(0,ny));
   let t=trackers.get(id);const fresh=!t;
   if(fresh){t={fx:{},fy:{},sx:nx,sy:ny,zone:-1,g:false,last:0,seen:now,enter:now,dwelt:false};trackers.set(id,t)}
@@ -463,6 +499,7 @@ function draw(){
     if(S.trigger==='hold'&&S.mode!=='touch'&&t.zone>=0&&!t.dwelt){const p=Math.min(1,(now-t.enter)/dwellMs());cx.beginPath();cx.arc(x,y,cr+10,-Math.PI/2,-Math.PI/2+p*Math.PI*2);cx.lineWidth=6;cx.strokeStyle=`hsla(${h},75%,${S.theme==='dark'?70:40}%,.95)`;cx.stroke()}
   }
 }
+<<<<<<< HEAD
 const CAL=[[.1,.5,'on the left'],[.9,.5,'on the right'],[.5,.13,'at the top'],[.5,.87,'at the bottom'],[.5,.5,'in the middle']];
 function startCalib(){if(S.mode!=='eyes')return;if(calib){calib=null;status('Calibration cancelled.',null);return}faceT=faceT||0;calib={i:0,t0:performance.now(),xs:[],res:[]};trackers.clear();status('Look at the dot '+CAL[0][2]+' until the ring fills.','wait')}
 function calibStep(now){if(!calib)return;const el=now-calib.t0;if(now-faceT>400){calib.t0=now-Math.min(el,600);return}if(el>600&&eyeRaw&&!blinkT)calib.xs.push([eyeRaw.x,eyeRaw.y]);
@@ -473,6 +510,30 @@ function calibStep(now){if(!calib)return;const el=now-calib.t0;if(now-faceT>400)
       else status('Calibration didn\'t catch enough eye movement. Try again: look at each dot, moving your eyes (and head a little if needed).','wait');syncUI()}
     else status('Now look at the dot '+CAL[calib.i][2]+'.','wait')}}
 function drawCalib(now){if(!calib)return;const[x,y]=CAL[calib.i]||CAL[0],X=x*W,Y=y*H,p=Math.min(1,(now-calib.t0)/1800),T=TH();
+=======
+<<<<<<< HEAD
+const CAL=[[.1,.5,'on the left'],[.9,.5,'on the right'],[.5,.13,'at the top'],[.5,.87,'at the bottom'],[.5,.5,'in the middle']];
+function startCalib(){if(S.mode!=='eyes')return;if(calib){calib=null;status('Calibration cancelled.',null);return}faceT=faceT||0;calib={i:0,t0:performance.now(),xs:[],res:[]};trackers.clear();status('Look at the dot '+CAL[0][2]+' until the ring fills.','wait')}
+function calibStep(now){if(!calib)return;const el=now-calib.t0;if(now-faceT>400){calib.t0=now-Math.min(el,600);return}if(el>600&&eyeRaw&&!blinkT)calib.xs.push([eyeRaw.x,eyeRaw.y]);
+  if(el>1800){const xs=calib.xs,m=xs.length?[xs.reduce((a,p)=>a+p[0],0)/xs.length,xs.reduce((a,p)=>a+p[1],0)/xs.length]:null;calib.res.push(m);calib.i++;calib.xs=[];calib.t0=now;
+    if(calib.i>=CAL.length){const[l,r,t,b,c]=calib.res;calib=null;
+      if(l&&r&&c&&Math.abs(r[0]-l[0])>.015){const sx=(r[0]-l[0])/2/.8,sy=t&&b&&Math.abs(b[1]-t[1])>.01?(b[1]-t[1])/2/.74:Math.abs(sx)*1.2;
+        eyeCal={cx:(c[0]+(l[0]+r[0])/2)/2,cy:c[1],sx,sy};trackers.clear();status('Calibrated. Look at a note to play it.','ok');syncUI()}
+      else status('Calibration didn\'t catch enough eye movement. Try again: look at each dot, moving your eyes (and head a little if needed).','wait');syncUI()}
+    else status('Now look at the dot '+CAL[calib.i][2]+'.','wait')}}
+function drawCalib(now){if(!calib)return;const[x,y]=CAL[calib.i]||CAL[0],X=x*W,Y=y*H,p=Math.min(1,(now-calib.t0)/1800),T=TH();
+=======
+const CAL=[[.1,.5,'left'],[.9,.5,'right'],[.5,.5,'middle']];
+function startCalib(){if(S.mode!=='eyes')return;calib={i:0,t0:performance.now(),xs:[],res:[]};trackers.clear();status('Look at the dot on the '+CAL[0][2]+'.','wait')}
+function calibStep(now){if(!calib)return;const el=now-calib.t0;if(el>600&&eyeRaw&&!blinkT)calib.xs.push([eyeRaw.x,eyeRaw.y]);
+  if(el>1800){const xs=calib.xs,m=xs.length?[xs.reduce((a,p)=>a+p[0],0)/xs.length,xs.reduce((a,p)=>a+p[1],0)/xs.length]:null;calib.res.push(m);calib.i++;calib.xs=[];calib.t0=now;
+    if(calib.i>=CAL.length){const[l,r,c]=calib.res;calib=null;
+      if(l&&r&&c&&Math.abs(r[0]-l[0])>.02){center.eyes={x:c[0],y:c[1]};eyeSpan=Math.abs(r[0]-l[0])/2/.8;status('Calibrated. Look at a note to play it.','ok')}
+      else status('Calibration didn\'t catch your eyes clearly. Try again with more light on your face.','wait')}
+    else status('Now look at the dot on the '+CAL[calib.i][2]+'.','wait')}}
+function drawCalib(now){if(!calib)return;const[x,y]=CAL[calib.i],X=x*W,Y=y*H,p=Math.min(1,(now-calib.t0)/1800),T=TH();
+>>>>>>> c96167bf04ce2d39d9c504944f797fc137861520
+>>>>>>> 5054686a3b6258d800f254781d935f05828b62f2
   cx.fillStyle=S.theme==='dark'?'rgba(10,20,8,.55)':'rgba(250,248,243,.7)';cx.fillRect(0,0,W,H);
   cx.beginPath();cx.arc(X,Y,30+8*Math.sin(now/180),0,7);cx.fillStyle='#8aad5a';cx.fill();cx.beginPath();cx.arc(X,Y,8,0,7);cx.fillStyle='#2d4a1e';cx.fill();
   cx.beginPath();cx.arc(X,Y,48,-Math.PI/2,-Math.PI/2+p*Math.PI*2);cx.lineWidth=6;cx.strokeStyle=T.curS;cx.stroke()}
@@ -498,8 +559,18 @@ $('stop').addEventListener('click',()=>{stopRec();calib=null;arranging=false;run
   $('cover').hidden=false;$('cover').style.display='';$('stop').hidden=true;$('start').textContent='Start again';status('',null);syncUI()});
 $('arrange').addEventListener('click',()=>{arranging=!arranging;syncUI();status(arranging?'Drag the shapes where you want them, then press Done moving.':'',arranging?null:null)});
 $('resetc').addEventListener('click',()=>{delete S.circleSets[setKey()];save();status('Shapes are back in their starting places.',null)});
+<<<<<<< HEAD
 $('calib').addEventListener('click',()=>{startCalib();syncUI()});
 $('recenter').addEventListener('click',()=>{if(lastRaw){center[S.mode]={...lastRaw};if(S.mode==='eyes'&&eyeCal){eyeCal.cx=lastRaw.x;eyeCal.cy=lastRaw.y}trackers.clear();status('Centred on your current position.','ok');setTimeout(()=>{if(/^Centred/.test($('msg').textContent))status('','ok')},1800)}else status('Show the camera your '+(S.mode==='hand'?'hand':'face')+' first, then press Re-center.','wait')});
+=======
+<<<<<<< HEAD
+$('calib').addEventListener('click',()=>{startCalib();syncUI()});
+$('recenter').addEventListener('click',()=>{if(lastRaw){center[S.mode]={...lastRaw};if(S.mode==='eyes'&&eyeCal){eyeCal.cx=lastRaw.x;eyeCal.cy=lastRaw.y}trackers.clear();status('Centred on your current position.','ok');setTimeout(()=>{if(/^Centred/.test($('msg').textContent))status('','ok')},1800)}else status('Show the camera your '+(S.mode==='hand'?'hand':'face')+' first, then press Re-center.','wait')});
+=======
+$('calib').addEventListener('click',startCalib);
+$('recenter').addEventListener('click',()=>{if(lastRaw){center[S.mode]={...lastRaw};if(S.mode==='eyes'&&!eyeSpan)eyeSpan=0;trackers.clear();status('Centred on your current position.','ok');setTimeout(()=>{if(/^Centred/.test($('msg').textContent))status('','ok')},1800)}else status('Show the camera your '+(S.mode==='hand'?'hand':'face')+' first, then press Re-center.','wait')});
+>>>>>>> c96167bf04ce2d39d9c504944f797fc137861520
+>>>>>>> 5054686a3b6258d800f254781d935f05828b62f2
 $('full').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen().catch(()=>status('Full screen is not allowed here.',null))}catch(e){status('Full screen is not allowed here.',null)}});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   if(k==='c'&&running&&S.mode!=='touch')$('recenter').click();else if(k==='r'&&running)$('rec').click();else if(k==='f')$('full').click()});
