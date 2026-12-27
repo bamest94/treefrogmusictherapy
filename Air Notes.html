@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air Notes · Treefrog Music Therapy</title>
-<meta name="claude:search" content="Air Notes is a music-making page played with hand or face movements seen by a webcam, or by touch. Moving across coloured columns or draggable circles, squares or stars (as few as two or three large ones) plays notes that always fit the chosen key and scale, with ten soft instrument sounds, optional chords and mood presets. Fingers mode lets each fingertip play for fine motor practice. Notes can play by moving, by a pinch or open-mouth gesture, or by holding still, and a session can be recorded and downloaded as a WAV file. Similar to a theremin or a virtual xylophone. Styled in Treefrog Music Therapy greens with its frog logo.">
+<meta name="claude:search" content="Air Notes is a music-making page played with hand or face movements seen by a webcam, or by touch. Moving across coloured columns or draggable circles, squares or stars (as few as two or three large ones) plays notes that always fit the chosen key and scale, with ten soft instrument sounds, optional chords and mood presets. Fingers mode lets each fingertip play for fine motor practice, and Eyes mode picks notes by where you look, with a quick calibration. Notes can play by moving, by a pinch or open-mouth gesture, or by holding still, and a session can be recorded and downloaded as a WAV file. Similar to a theremin or a virtual xylophone. Styled in Treefrog Music Therapy greens with its frog logo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -91,6 +91,7 @@ details .f,details .tog{margin-top:14px}
       <button id="rec" hidden title="Shortcut: R">Record</button>
       <button id="arrange" hidden aria-pressed="false">Move shapes</button>
       <button id="resetc" hidden>Reset shapes</button>
+      <button id="calib" hidden>Calibrate eyes</button>
       <button id="recenter" hidden title="Shortcut: C">Re-center</button>
       <button id="full" title="Shortcut: F">Full screen</button>
       <button id="stop" hidden>Stop</button></div>
@@ -107,7 +108,7 @@ details .f,details .tog{margin-top:14px}
     <a class="brand" href="https://treefrogmusictherapy.com/" target="_blank" rel="noopener"><img src="https://treefrogmusictherapy.com/uploads/optimised/Treefrog%20Text.webp" alt="Treefrog Music Therapy"></a>
     <div class="head"><h2>Settings</h2><button class="theme" id="themeBtn" aria-pressed="false">Dark mode</button></div>
     <div class="f"><span>Moods</span><div class="moods" id="moods"></div><small>A quick starting point. Change anything after.</small></div>
-    <div class="f"><span>Play with</span><div class="seg" data-k="mode"><button data-v="hand">Hands</button><button data-v="finger">Fingers</button><button data-v="face">Face</button><button data-v="touch">Touch</button></div><small id="modeHelp"></small></div>
+    <div class="f"><span>Play with</span><div class="seg" data-k="mode"><button data-v="hand">Hands</button><button data-v="finger">Fingers</button><button data-v="face">Face</button><button data-v="eyes">Eyes</button><button data-v="touch">Touch</button></div><small id="modeHelp"></small><button class="plain" id="eyeSetup" hidden style="margin-top:4px">Use the eye-friendly setup</button></div>
     <div class="f"><span>Layout</span><div class="seg" data-k="layout"><button data-v="columns">Columns</button><button data-v="circles">Shapes</button></div></div>
     <div class="sub" id="shapeOpts">
       <div class="f"><span>How many notes</span><div class="seg" data-k="count"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="8">8</button><button data-v="all">All</button></div></div>
@@ -154,9 +155,10 @@ const MOODS={Calm:{sound:'bowl',scale:'Major pentatonic',reg:'3',space:65,drone:
   Dreamy:{sound:'pad',scale:'Dorian',reg:'4',space:70,drone:true,steady:'2',harmony:'chord',length:'long'},
   Bluesy:{sound:'epiano',scale:'Blues',reg:'4',space:30,drone:false,steady:'1',harmony:'single',length:'normal'},
   Mysterious:{sound:'bells',scale:'Japanese (In)',reg:'4',space:60,drone:true,steady:'1',harmony:'single',length:'long'}};
-const REACH={hand:[.18,.3,.44],face:[.07,.12,.19]};
+const REACH={hand:[.18,.3,.44],face:[.07,.12,.19],eyes:[.06,.09,.13]};
 const SIZES=[.7,1,1.35,1.75],SHAPES=['circle','square','star','triangle'],TIPS={index:[8],all:[4,8,12,16,20]};
-const detKind=()=>S.mode==='face'?'face':'hand';
+const detKind=()=>S.mode==='face'||S.mode==='eyes'?'face':'hand';
+const dwellMs=()=>S.mode==='eyes'?900:DWELL;
 const EURO=[[2.2,4],[1,1.5],[.45,.6]];/* [min cutoff Hz, speed response] per steadiness */
 const LEN={short:.55,normal:1,long:1.8};
 const DWELL=650;
@@ -181,13 +183,14 @@ function syncUI(){
   const m=currentMood();document.querySelectorAll('#moods button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
   $('vid').style.opacity=S.showcam&&S.mode!=='touch'?(S.theme==='dark'?'.35':'.3'):'0';
   $('pointRow').hidden=S.mode!=='hand';$('fingerRow').hidden=S.mode!=='finger';$('shapeOpts').hidden=S.layout!=='circles';
-  $('modeHelp').textContent=S.mode==='finger'?'Fingertips touch the notes right where you see them on the camera picture. Great for fine motor and hand-eye work.':'';
-  $('recenter').hidden=!running||S.mode==='touch'||S.mode==='finger';
+  $('modeHelp').textContent=S.mode==='eyes'?'Where you look picks the note. Works best with Shapes, 2 to 5 notes, size L, and Holding still. Press Calibrate eyes once you start.':S.mode==='finger'?'Fingertips touch the notes right where you see them on the camera picture. Great for fine motor and hand-eye work.':'';
+  $('recenter').hidden=!running||S.mode==='touch'||S.mode==='finger';$('calib').hidden=!running||S.mode!=='eyes';$('eyeSetup').hidden=S.mode!=='eyes'||(S.layout==='circles'&&S.count==='3'&&S.size==='2'&&S.trigger==='hold');
   $('rec').hidden=!running;
   $('arrange').hidden=$('resetc').hidden=!running||S.layout!=='circles';
   if(S.layout!=='circles')arranging=false;$('arrange').setAttribute('aria-pressed',String(arranging));$('arrange').textContent=arranging?'Done moving':'Move shapes';
   $('gestHelp').textContent=S.mode==='touch'?'In touch mode, touching a note always plays it.'
     :S.trigger==='gesture'&&S.mode==='finger'?'Gesture is for Hands and Face. In Fingers mode, notes play when a fingertip moves onto them.'
+    :S.trigger==='gesture'&&S.mode==='eyes'?'Close your eyes for a moment (a long, slow blink) to play the note you are looking at.'
     :S.trigger==='gesture'?(S.mode==='face'?'Open your mouth to play the note you are pointing at.':'Pinch thumb and finger together to play.')
     :S.trigger==='hold'?'Rest on a note for a moment to play it. Good for clients who move slowly or unsteadily.'
     :'A note plays as soon as you move onto it.';
@@ -197,11 +200,13 @@ document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{cons
 ['key','vol','space'].forEach(id=>$(id).addEventListener('input',e=>{S[id]=+e.target.value;changed(id)}));
 ['drone','showcam','showpts'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.checked;changed(id)}));
 $('moods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,MOODS[b.dataset.m]);changed('mood')});
+$('eyeSetup').addEventListener('click',()=>{Object.assign(S,{layout:'circles',count:'3',size:'2',trigger:'hold'});changed('layout')});
 $('themeBtn').addEventListener('click',()=>{S.theme=S.theme==='dark'?'light':'dark';changed('theme')});
 $('resetAll').addEventListener('click',()=>{const keep=S.circleSets,th=S.theme;S={...DEF,circleSets:keep||{},theme:th};changed('reset')});
 function changed(k){
+  if(k==='mode'&&S.mode==='eyes'&&S.trigger==='move')S.trigger='hold';
   save();buildNotes();syncUI();mix();drone();
-  if(k==='mode'&&running)startTracking();
+  if(k==='mode'){calib=null;if(running)startTracking()}
   if(['mode','layout','oct','point','reset','count','fingers','size'].includes(k))trackers.clear();
   if(['sound','mood','harmony','length','count'].includes(k)&&ctx&&running)preview();
 }
@@ -294,7 +299,7 @@ function drone(){
 /* ---------- tracking ---------- */
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODELS={hand:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',face:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'};
-let TV,fileset,det={},stream=null,lastT=-1,center={hand:{x:.5,y:.5},face:{x:.5,y:.5}},lastRaw=null,lastPts=[],wake=null;
+let TV,fileset,det={},stream=null,lastT=-1,center={hand:{x:.5,y:.5},face:{x:.5,y:.5},eyes:{x:.5,y:.5}},eyeSpan=0,eyeRaw=null,blinkT=0,calib=null,lastRaw=null,lastPts=[],wake=null;
 const trackers=new Map(),ripples=[];
 function status(text,state){$('msg').textContent=text;const d=$('dot');d.hidden=!state;d.className='dot'+(state==='ok'?' ok':state==='wait'?' wait':'')}
 async function getDetector(kind){
@@ -318,7 +323,7 @@ async function startTracking(){
   const mode=S.mode;searching='';
   if(mode==='touch'){stopCamera();status(S.layout==='circles'?'Touch the shapes to play.':'Touch or drag across the columns to play.','ok');return}
   try{status('Asking for the camera…','wait');await startCamera();await getDetector(detKind());
-    if(S.mode===mode){searching=mode==='hand'?'Show your hand to the camera.':mode==='finger'?'Show your fingers to the camera.':'Face the camera.';status(searching,'wait')}
+    if(S.mode===mode){searching=mode==='hand'?'Show your hand to the camera.':mode==='finger'?'Show your fingers to the camera.':mode==='eyes'?'Face the camera so it can see your eyes.':'Face the camera.';status(searching,'wait')}
   }catch(e){
     console.warn(e);S.mode='touch';syncUI();stopCamera();
     status(e&&e.name==='NotAllowedError'?'Camera permission was refused, so touch mode is on. Allow the camera in the browser to use tracking.':e&&e.message==='nocam'||e&&e.name==='NotFoundError'?'No camera is available here, so touch mode is on.':'Tracking could not load (check the internet connection), so touch mode is on.',null);
@@ -339,14 +344,24 @@ function detect(now){
       lastPts.push({kind:'hand',lm});
       step(id,1-p.x,p.y,wasG?ratio<.5:ratio<.28,false);
     });
+  }else if(S.mode==='eyes'&&det.face){
+    const r=det.face.detectForVideo(v,now),lm=r.faceLandmarks?.[0];
+    if(lm&&lm.length>473){const bs=r.faceBlendshapes?.[0]?.categories||[],sc=n=>bs.find(c=>c.categoryName===n)?.score||0,blink=(sc('eyeBlinkLeft')+sc('eyeBlinkRight'))/2;
+      lastPts.push({kind:'eyes',lm});seen.add('e');
+      if(blink<.45){const ha=(lm[468].x-lm[33].x)/((lm[133].x-lm[33].x)||1e-3),hb=(lm[473].x-lm[362].x)/((lm[263].x-lm[362].x)||1e-3),
+        va=(lm[468].y-lm[159].y)/((lm[145].y-lm[159].y)||1e-3),vb=(lm[473].y-lm[386].y)/((lm[374].y-lm[386].y)||1e-3);eyeRaw={x:1-(ha+hb)/2,y:(va+vb)/2};blinkT=0}
+      else if(!blinkT)blinkT=now;
+      const closed=blinkT&&now-blinkT>350;
+      if(calib)calibStep(now);
+      else if(eyeRaw)step('e',eyeRaw.x,eyeRaw.y,closed,false)}
   }else if(S.mode==='face'&&det.face){
     const r=det.face.detectForVideo(v,now),lm=r.faceLandmarks?.[0];
     if(lm){const jaw=r.faceBlendshapes?.[0]?.categories?.find(c=>c.categoryName==='jawOpen')?.score||0,t=trackers.get('f');
       lastPts.push({kind:'face',lm});seen.add('f');step('f',1-lm[1].x,lm[1].y,t&&t.g?jaw>.18:jaw>.35,false)}
   }
   for(const [id,t] of trackers)if(!seen.has(id)&&now-t.seen>400)trackers.delete(id);
-  if(searching){const found=[...trackers.keys()].some(k=>!k.startsWith('p'));
-    if(found&&!/^(Found|Centred)/.test($('msg').textContent))status(S.mode==='hand'?(trackers.size>1?'Found both hands':'Found your hand'):S.mode==='finger'?'Found your fingers':'Found your face','ok');
+  if(searching&&!calib){const found=[...trackers.keys()].some(k=>!k.startsWith('p'));
+    if(found&&!/^(Found|Centred|Calibrated)/.test($('msg').textContent))status(S.mode==='hand'?(trackers.size>1?'Found both hands':'Found your hand'):S.mode==='finger'?'Found your fingers':S.mode==='eyes'?'Found your eyes':'Found your face','ok');
     else if(!found&&$('msg').textContent!==searching&&!/^Centred|^Drag/.test($('msg').textContent))status(searching,'wait')}
 }
 function euro(st,v,ts,minC,beta){
@@ -356,11 +371,11 @@ function euro(st,v,ts,minC,beta){
 }
 function step(id,rx,ry,g,direct,onVideo){
   const now=performance.now(),n=notes.length;let nx=rx,ny=ry;
-  if(!direct&&!onVideo){lastRaw={x:rx,y:ry};const c=center[S.mode],r=REACH[S.mode][+S.reach];nx=(rx-c.x)/(2*r)+.5;ny=(ry-c.y)/(2*r*(S.mode==='hand'?.8:1))+.5}
+  if(!direct&&!onVideo){lastRaw={x:rx,y:ry};const c=center[S.mode],r=S.mode==='eyes'&&eyeSpan?eyeSpan:REACH[S.mode][+S.reach];nx=(rx-c.x)/(2*r)+.5;ny=(ry-c.y)/(2*r*(S.mode==='hand'?.8:S.mode==='eyes'?1.8:1))+.5}
   nx=Math.min(.999,Math.max(0,nx));ny=Math.min(1,Math.max(0,ny));
   let t=trackers.get(id);const fresh=!t;
   if(fresh){t={fx:{},fy:{},sx:nx,sy:ny,zone:-1,g:false,last:0,seen:now,enter:now,dwelt:false};trackers.set(id,t)}
-  if(direct){t.sx=nx;t.sy=ny}else{const [mc,b]=EURO[+S.steady]||EURO[1];t.sx=euro(t.fx,nx,now,mc,b);t.sy=euro(t.fy,ny,now,mc,b)}
+  if(direct){t.sx=nx;t.sy=ny}else{const [mc,b]=S.mode==='eyes'?EURO[Math.min(2,+S.steady+1)]:(EURO[+S.steady]||EURO[1]);t.sx=euro(t.fx,nx,now,mc,b);t.sy=euro(t.fy,ny,now,mc,b)}
   t.seen=now;
   let z=t.zone;
   if(S.layout==='circles'){
@@ -373,10 +388,10 @@ function step(id,rx,ry,g,direct,onVideo){
   const trig=direct?'direct':(S.mode==='finger'&&S.trigger==='gesture')?'move':S.trigger,ok=now-t.last>70,go=()=>{play(t.zone,vel(t),t.sy);t.last=now};
   if(z!==t.zone){t.zone=z;t.enter=now;t.dwelt=false;if(z>=0&&ok&&(trig==='direct'||(!fresh&&(trig==='move'||(trig==='gesture'&&g)))))go()}
   else if(trig==='gesture'&&g&&!t.g&&z>=0&&ok)go();
-  if(trig==='hold'&&z>=0&&!t.dwelt&&now-t.enter>DWELL){t.dwelt=true;go()}
+  if(trig==='hold'&&z>=0&&!t.dwelt&&now-t.enter>dwellMs()){t.dwelt=true;go()}
   t.g=g;
 }
-const vel=t=>S.mode==='face'||S.mode==='finger'?.8:.4+.6*(1-t.sy);
+const vel=t=>S.mode==='face'||S.mode==='finger'||S.mode==='eyes'?.8:.4+.6*(1-t.sy);
 
 /* ---------- touch and arranging ---------- */
 const stage=$('stage');
@@ -407,6 +422,7 @@ function drawPts(){
   for(const o of lastPts){
     if(o.kind==='hand'){cx.beginPath();for(const [a,b] of BONES){const[p,q]=[vmap(o.lm[a]),vmap(o.lm[b])];cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}cx.stroke();
       for(const k of [4,8,12,16,20]){const[x,y]=vmap(o.lm[k]);cx.beginPath();cx.arc(x,y,4,0,7);cx.fill()}}
+    else if(o.kind==='eyes'){for(const k of [468,473]){const[x,y]=vmap(o.lm[k]);cx.beginPath();cx.arc(x,y,5,0,7);cx.fill()}for(const k of [33,133,362,263,159,145,386,374]){const[x,y]=vmap(o.lm[k]);cx.beginPath();cx.arc(x,y,2.5,0,7);cx.fill()}}
     else{for(const k of [1,13,14,33,263,10,152]){const[x,y]=vmap(o.lm[k]);cx.beginPath();cx.arc(x,y,k===1?6:3.5,0,7);cx.fill()}}
   }
   cx.restore();
@@ -433,17 +449,29 @@ function draw(){
   drawPts();
   for(const t of trackers.values()){
     const x=t.sx*W,y=t.sy*H,h=hue(notes[t.zone]??0);
-    const cr=S.mode==='finger'?14:t.g?30:24;cx.beginPath();cx.arc(x,y,cr,0,7);cx.fillStyle=t.g?`hsla(${h},85%,60%,.9)`:T.cur;cx.fill();
+    const cr=S.mode==='finger'?14:S.mode==='eyes'?34:t.g?30:24;cx.beginPath();cx.arc(x,y,cr,0,7);cx.fillStyle=t.g?`hsla(${h},85%,60%,.9)`:T.cur;cx.fill();
     cx.lineWidth=4;cx.strokeStyle=T.curS;cx.stroke();
-    if(S.trigger==='hold'&&S.mode!=='touch'&&t.zone>=0&&!t.dwelt){const p=Math.min(1,(now-t.enter)/DWELL);cx.beginPath();cx.arc(x,y,cr+10,-Math.PI/2,-Math.PI/2+p*Math.PI*2);cx.lineWidth=6;cx.strokeStyle=`hsla(${h},75%,${S.theme==='dark'?70:40}%,.95)`;cx.stroke()}
+    if(S.trigger==='hold'&&S.mode!=='touch'&&t.zone>=0&&!t.dwelt){const p=Math.min(1,(now-t.enter)/dwellMs());cx.beginPath();cx.arc(x,y,cr+10,-Math.PI/2,-Math.PI/2+p*Math.PI*2);cx.lineWidth=6;cx.strokeStyle=`hsla(${h},75%,${S.theme==='dark'?70:40}%,.95)`;cx.stroke()}
   }
 }
+const CAL=[[.1,.5,'left'],[.9,.5,'right'],[.5,.5,'middle']];
+function startCalib(){if(S.mode!=='eyes')return;calib={i:0,t0:performance.now(),xs:[],res:[]};trackers.clear();status('Look at the dot on the '+CAL[0][2]+'.','wait')}
+function calibStep(now){if(!calib)return;const el=now-calib.t0;if(el>600&&eyeRaw&&!blinkT)calib.xs.push([eyeRaw.x,eyeRaw.y]);
+  if(el>1800){const xs=calib.xs,m=xs.length?[xs.reduce((a,p)=>a+p[0],0)/xs.length,xs.reduce((a,p)=>a+p[1],0)/xs.length]:null;calib.res.push(m);calib.i++;calib.xs=[];calib.t0=now;
+    if(calib.i>=CAL.length){const[l,r,c]=calib.res;calib=null;
+      if(l&&r&&c&&Math.abs(r[0]-l[0])>.02){center.eyes={x:c[0],y:c[1]};eyeSpan=Math.abs(r[0]-l[0])/2/.8;status('Calibrated. Look at a note to play it.','ok')}
+      else status('Calibration didn\'t catch your eyes clearly. Try again with more light on your face.','wait')}
+    else status('Now look at the dot on the '+CAL[calib.i][2]+'.','wait')}}
+function drawCalib(now){if(!calib)return;const[x,y]=CAL[calib.i],X=x*W,Y=y*H,p=Math.min(1,(now-calib.t0)/1800),T=TH();
+  cx.fillStyle=S.theme==='dark'?'rgba(10,20,8,.55)':'rgba(250,248,243,.7)';cx.fillRect(0,0,W,H);
+  cx.beginPath();cx.arc(X,Y,30+8*Math.sin(now/180),0,7);cx.fillStyle='#8aad5a';cx.fill();cx.beginPath();cx.arc(X,Y,8,0,7);cx.fillStyle='#2d4a1e';cx.fill();
+  cx.beginPath();cx.arc(X,Y,48,-Math.PI/2,-Math.PI/2+p*Math.PI*2);cx.lineWidth=6;cx.strokeStyle=T.curS;cx.stroke()}
 function loop(now){
   requestAnimationFrame(loop);
   const v=$('vid');
   if(running&&stream&&v.readyState>=2&&v.currentTime!==lastT){lastT=v.currentTime;try{detect(now)}catch(e){console.warn(e)}}
-  else if(running&&S.trigger==='hold')for(const [id,t] of trackers)if(!id.startsWith('p')&&t.zone>=0&&!t.dwelt&&now-t.enter>DWELL){t.dwelt=true;play(t.zone,vel(t),t.sy);t.last=now}
-  draw();
+  else if(running&&S.trigger==='hold')for(const [id,t] of trackers)if(!id.startsWith('p')&&t.zone>=0&&!t.dwelt&&now-t.enter>dwellMs()){t.dwelt=true;play(t.zone,vel(t),t.sy);t.last=now}
+  draw();drawCalib(now);
 }
 
 /* ---------- start / stop ---------- */
@@ -453,12 +481,13 @@ $('start').addEventListener('click',async()=>{
   running=true;$('cover').hidden=true;$('cover').style.display='none';$('stop').hidden=false;syncUI();keepAwake(true);
   try{initAudio();drone()}catch(e){console.warn(e);status('Sound could not start: '+e.message,null)}
   await startTracking();syncUI()});
-$('stop').addEventListener('click',()=>{stopRec();arranging=false;running=false;stopCamera();trackers.clear();searching='';keepAwake(false);
+$('stop').addEventListener('click',()=>{stopRec();calib=null;arranging=false;running=false;stopCamera();trackers.clear();searching='';keepAwake(false);
   if(droneNodes){['a','b','c','lfo'].forEach(k=>droneNodes[k].stop());droneNodes=null}ctx&&ctx.suspend();
   $('cover').hidden=false;$('cover').style.display='';$('stop').hidden=true;$('start').textContent='Start again';status('',null);syncUI()});
 $('arrange').addEventListener('click',()=>{arranging=!arranging;syncUI();status(arranging?'Drag the shapes where you want them, then press Done moving.':'',arranging?null:null)});
 $('resetc').addEventListener('click',()=>{delete S.circleSets[setKey()];save();status('Shapes are back in their starting places.',null)});
-$('recenter').addEventListener('click',()=>{if(lastRaw){center[S.mode]={...lastRaw};trackers.clear();status('Centred on your current position.','ok');setTimeout(()=>{if(/^Centred/.test($('msg').textContent))status('','ok')},1800)}else status('Show the camera your '+(S.mode==='hand'?'hand':'face')+' first, then press Re-center.','wait')});
+$('calib').addEventListener('click',startCalib);
+$('recenter').addEventListener('click',()=>{if(lastRaw){center[S.mode]={...lastRaw};if(S.mode==='eyes'&&!eyeSpan)eyeSpan=0;trackers.clear();status('Centred on your current position.','ok');setTimeout(()=>{if(/^Centred/.test($('msg').textContent))status('','ok')},1800)}else status('Show the camera your '+(S.mode==='hand'?'hand':'face')+' first, then press Re-center.','wait')});
 $('full').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen().catch(()=>status('Full screen is not allowed here.',null))}catch(e){status('Full screen is not allowed here.',null)}});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
   if(k==='c'&&running&&S.mode!=='touch')$('recenter').click();else if(k==='r'&&running)$('rec').click();else if(k==='f')$('full').click()});
